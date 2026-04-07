@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Global Stories Publisher</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="page-header">
+      <h1>Global Stories Publisher</h1>
+      <p>Gather top world headlines and publish them on your website.</p>
+      <div class="auth-actions">
+        <% const loggedIn = typeof isAuthenticated !== "undefined" ? isAuthenticated : false; %>
+        <% if (loggedIn) { %>
+        <a class="login-link" href="/admin">Admin Dashboard</a>
+        <form method="POST" action="/logout">
+          <button type="submit">Logout Admin</button>
+        </form>
+        <% } else { %>
+        <a class="login-link" href="/login">Admin Login</a>
+        <% } %>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="panel">
+        <h2>Top Global Stories</h2>
+        <% if (!topStories.length) { %>
+        <p>No stories available right now. Try refreshing in a minute.</p>
+        <% } %>
+        <ul class="story-list">
+          <% topStories.forEach((story) => { %>
+          <li class="story-card">
+            <h3><a href="<%= story.link %>" target="_blank" rel="noreferrer"><%= story.title %></a></h3>
+            <p class="meta"><%= story.source %> <% if (story.publishedAt) { %> | <%= new Date(story.publishedAt).toLocaleString() %> <% } %></p>
+
+            <% if (loggedIn) { %>
+            <form method="POST" action="/publish">
+              <input type="hidden" name="title" value="<%= story.title %>" />
+              <input type="hidden" name="link" value="<%= story.link %>" />
+              <input type="hidden" name="source" value="<%= story.source %>" />
+              <input type="hidden" name="publishedAt" value="<%= story.publishedAt %>" />
+              <button type="submit">Publish to My Website</button>
+            </form>
+            <% } else { %>
+            <p class="meta">Login as admin to publish stories.</p>
+            <% } %>
+          </li>
+          <% }) %>
+        </ul>
+      </section>
+
+      <section class="panel">
+        <h2>Published on My Website</h2>
+        <% if (!publishedStories.length) { %>
+        <p>You have not published any stories yet.</p>
+        <% } %>
+        <ul class="story-list">
+          <% publishedStories.forEach((story) => { %>
+          <li class="story-card">
+            <h3><a href="<%= story.link %>" target="_blank" rel="noreferrer"><%= story.title %></a></h3>
+            <p class="meta"><%= story.source %></p>
+            <p class="meta">Posted: <%= new Date(story.postedAt).toLocaleString() %></p>
+            <% if (loggedIn) { %>
+            <form method="POST" action="/remove/<%= story.id %>">
+              <button class="danger" type="submit">Remove</button>
+            </form>
+            <% } %>
+          </li>
+          <% }) %>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>
